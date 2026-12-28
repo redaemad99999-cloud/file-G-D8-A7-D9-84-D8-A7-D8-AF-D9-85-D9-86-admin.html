@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>نَشْر بلس — لوحة تحكم الأدمن</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cairo -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        sidebar: '#0f172a',
+                        accent: '#4f46e5',
+                        accentHover: '#4338ca',
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #f8fafc;
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 999px; }
+        .pulse-dot { animation: pulseDot 1.6s infinite; }
+        @keyframes pulseDot {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(1.2); }
+        }
+        .nav-active {
+            background-color: rgba(79, 70, 229, 0.18);
+            color: #ffffff;
+            border-right: 3px solid #6366f1;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex bg-slate-50">
+
+    <!-- خلفية مظلمة للقائمة الجانبية على الجوال -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden lg:hidden"></div>
+
+    <!-- القائمة الجانبية الداكنة -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 right-0 z-50 h-screen w-64 bg-slate-900 text-slate-300 flex flex-col transition-transform duration-300 translate-x-full lg:translate-x-0 shrink-0 shadow-2xl">
+        <div class="h-16 px-5 flex items-center justify-between border-b border-slate-800">
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-lg">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-white text-base leading-tight">نَشْر <span class="text-indigo-400">بلس</span></h1>
+                    <p class="text-[11px] text-slate-400 font-semibold">لوحة تحكم الأدمن</p>
+                </div>
+            </div>
+            <button type="button" id="closeSidebarBtn" class="lg:hidden text-slate-400 hover:text-white p-1">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+
+        <nav class="flex-1 py-4 px-3 space-y-1.5 overflow-y-auto">
+            <button type="button" data-tab="overview" class="nav-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold transition cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/>
+                </svg>
+                <span>نظرة عامة</span>
+            </button>
+
+            <button type="button" data-tab="payments" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                <span class="flex items-center gap-3">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/>
+                    </svg>
+                    <span>طلبات فودافون كاش</span>
+                </span>
+                <span id="sidebarPendingPaymentsBadge" class="text-[11px] bg-rose-600 text-white px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button type="button" data-tab="groups" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                <span class="flex items-center gap-3">
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    <span>إدارة الجروبات المربوطة</span>
+                </span>
+                <span id="sidebarGroupBadge" class="text-[11px] bg-indigo-600 text-white px-2 py-0.5 rounded-full font-bold">0</span>
+            </button>
+
+            <button type="button" data-tab="users" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                <span>إدارة المستخدمين والباقات</span>
+            </button>
+
+            <button type="button" data-tab="logs" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+                <span>سجل النشر ومراقبة الأمان</span>
+            </button>
+
+            <button type="button" data-tab="settings" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-bold hover:bg-slate-800 hover:text-white transition cursor-pointer">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                <span>إعدادات النظام والباقات</span>
+            </button>
+        </nav>
+
+        <div class="p-4 border-t border-slate-800 space-y-2.5">
+            <a href="https://redaemad99999-cloud.github.io/file-G-D9-85-D9-88-D9-82-D8-B9-20-D9-86-D8-B4-D8-B1-index.htm/" target="_blank" rel="noopener noreferrer" class="w-full flex items-center justify-center gap-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold py-2.5 rounded-xl transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                <span>العودة لموقع المستخدم</span>
+            </a>
+            <div class="text-[11px] text-slate-500 text-center font-medium">الإصدار 2.5 • Firebase + Local</div>
+        </div>
+    </aside>
+
+    <!-- مساحة العمل الرئيسية -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- الشريط العلوي -->
+        <header class="h-16 bg-white border-b border-slate-200 sticky top-0 z-30 px-4 sm:px-6 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" id="openSidebarBtn" class="lg:hidden p-2 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+                <div class="min-w-0">
+                    <h2 class="font-extrabold text-slate-900 text-sm sm:text-base truncate">لوحة تحكم الأدمن — نَشْر بلس</h2>
+                    <div class="flex items-center gap-1.5 text-[11px] font-bold text-amber-600">
+                        <span id="fbConnDot" class="w-2 h-2 rounded-full bg-amber-500 pulse-dot"></span>
+                        <span id="fbConnText">جاري الاتصال بـ Firebase Firestore...</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="refreshDataBtn" title="تحديث البيانات" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                    </svg>
+                    <span class="hidden sm:inline">تحديث البيانات</span>
+                </button>
+
+                <button type="button" id="exportJsonBtn" title="تصدير نسخة احتياطية JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span class="hidden md:inline">نسخ احتياطي (JSON)</span>
+                </button>
+
+                <button type="button" id="resetDemoBtn" title="إعادة ضبط البيانات التجريبية" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                    </svg>
+                    <span class="hidden sm:inline">إعادة ضبط</span>
+                </button>
+            </div>
+        </header>
+
+        <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+            <!-- ======================= 1. نظرة عامة ======================= -->
+            <section id="tab-overview" class="tab-panel space-y-6">
+                <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">إجمالي الجروبات المسجلة</p>
+                            <h3 id="kpiTotalGroups" class="text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+                            <p class="text-[11px] font-semibold text-emerald-600 mt-1">متزامن من المتصفح</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">إجمالي المستخدمين النشطين</p>
+                            <h3 id="kpiActiveUsers" class="text-3xl font-extrabold text-slate-900 mt-1">0</h3>
+                            <p class="text-[11px] font-semibold text-blue-600 mt-1">مشتركين نشطين حالياً</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">طلبات دفع قيد المراجعة</p>
+                            <h3 id="kpiPendingPayments" class="text-3xl font-extrabold text-amber-600 mt-1">0</h3>
+                            <p class="text-[11px] font-semibold text-amber-600 mt-1">فودافون كاش (01041987177)</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <div class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm flex items-center justify-between">
+                        <div>
+                            <p class="text-xs font-bold text-slate-500">إجمالي أرباح الاشتراكات المفعّلة</p>
+                            <h3 id="kpiRevenue" class="text-3xl font-extrabold text-emerald-600 mt-1">0 <span class="text-sm font-bold text-slate-500">ج.م</span></h3>
+                            <p class="text-[11px] font-semibold text-indigo-600 mt-1">من الطلبات المفعّلة</p>
+                        </div>
+                        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-5">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="font-extrabold text-slate-900 text-base">توزيع الجروبات حسب المنصات</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">يتم التحديث تلقائياً عند إضافة أو حذف أي جروب</p>
+                            </div>
+                            <span id="chartTotalLabel" class="text-xs font-bold bg-indigo-50 text-indigo-700 px-3 py-1 rounded-full">0 جروب</span>
+                        </div>
+                        <div id="platformBarsContainer" class="space-y-4"></div>
+                    </div>
+
+                    <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-col">
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="font-extrabold text-slate-900 text-base">أحدث العمليات والنشاطات</h3>
+                            <button type="button" data-goto="logs" class="text-xs font-bold text-indigo-600 hover:underline cursor-pointer">عرض الكل</button>
+                        </div>
+                        <div id="recentActivityFeed" class="space-y-3 flex-1"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 2. طلبات فودافون كاش (Firebase) ======================= -->
+            <section id="tab-payments" class="tab-panel hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-lg">طلبات الدفع عبر فودافون كاش (01041987177)</h3>
+                            <p class="text-xs text-slate-500">متصلة مباشرة بـ Firebase Firestore (`payments`) لتفعيل باقات المستخدمين.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <select id="paymentStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none focus:border-indigo-500">
+                                <option value="all">جميع الحالات</option>
+                                <option value="قيد المراجعة">قيد المراجعة</option>
+                                <option value="مفعل">مفعّل</option>
+                                <option value="مرفوض">مرفوض</option>
+                            </select>
+                            <button type="button" id="exportPaymentsCsvBtn" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition cursor-pointer">
+                                تصدير CSV
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="relative">
+                        <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                        </svg>
+                        <input type="text" id="paymentSearchInput" placeholder="ابحث بالاسم، الإيميل، الرقم المحول منه أو رقم العملية (Reference ID)..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-right text-sm min-w-[850px]">
+                            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">المستخدم</th>
+                                    <th class="p-3">الباقة والمبلغ</th>
+                                    <th class="p-3">الرقم المحوِّل منه</th>
+                                    <th class="p-3">رقم العملية (Ref ID)</th>
+                                    <th class="p-3">التاريخ</th>
+                                    <th class="p-3">الحالة</th>
+                                    <th class="p-3 text-center">إجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="paymentsTableBody" class="divide-y divide-slate-100">
+                                <tr><td colspan="7" class="p-8 text-center text-xs font-bold text-slate-400">جاري تحميل الطلبات...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 3. إدارة الجروبات المربوطة ======================= -->
+            <section id="tab-groups" class="tab-panel hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-lg">إدارة الجروبات المربوطة</h3>
+                            <p class="text-xs text-slate-500">متصلة بقاعدة بيانات المتصفح (`localStorage`) مع إمكانية الإضافة والتعديل والحذف.</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" id="bulkDeleteGroupsBtn" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition cursor-pointer">
+                                <span>حذف المحدد (<span id="selectedGroupsCount">0</span>)</span>
+                            </button>
+                            <button type="button" id="openAddGroupModalBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                                </svg>
+                                <span>إضافة جروب جديد</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <div class="relative flex-1">
+                            <svg class="w-4 h-4 text-slate-400 absolute right-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                            </svg>
+                            <input type="text" id="groupSearchInput" placeholder="ابحث باسم الجروب أو الرابط..." class="w-full pr-10 pl-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100">
+                        </div>
+                        <select id="groupPlatformFilter" class="px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold text-slate-700 bg-white outline-none focus:border-indigo-500">
+                            <option value="all">جميع المنصات</option>
+                            <option value="facebook">فيسبوك (Facebook)</option>
+                            <option value="telegram">تليجرام (Telegram)</option>
+                            <option value="whatsapp">واتساب (WhatsApp)</option>
+                            <option value="linkedin">لينكدإن (LinkedIn)</option>
+                        </select>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3 w-10">
+                                        <input type="checkbox" id="selectAllGroupsChk" class="w-4 h-4 accent-indigo-600 rounded cursor-pointer">
+                                    </th>
+                                    <th class="p-3">الجروب</th>
+                                    <th class="p-3">المنصة</th>
+                                    <th class="p-3">الرابط</th>
+                                    <th class="p-3">الأعضاء / الحالة</th>
+                                    <th class="p-3">تاريخ الإضافة</th>
+                                    <th class="p-3 text-center">الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="groupsTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 4. إدارة المستخدمين والباقات ======================= -->
+            <section id="tab-users" class="tab-panel hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-lg">إدارة المستخدمين والباقات (SaaS)</h3>
+                            <p class="text-xs text-slate-500">تحكم في خطط الاشتراك، حدود الاستخدام، وحالة الحسابات.</p>
+                        </div>
+                        <button type="button" id="openAddUserModalBtn" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-sm transition cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>إضافة مستخدم جديد</span>
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">المستخدم</th>
+                                    <th class="p-3">البريد الإلكتروني</th>
+                                    <th class="p-3">الباقة الحالية</th>
+                                    <th class="p-3">الجروبات المستخدمة</th>
+                                    <th class="p-3">الحالة</th>
+                                    <th class="p-3 text-center">إدارة الباقة / الحساب</th>
+                                </tr>
+                            </thead>
+                            <tbody id="usersTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 5. سجل النشر ومراقبة الأمان ======================= -->
+            <section id="tab-logs" class="tab-panel hidden space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-lg">سجل النشر ومراقبة الأمان (Anti-Ban Monitor)</h3>
+                            <p class="text-xs text-slate-500">متابعة جميع عمليات النشر والفواصل الزمنية لحماية الحسابات من الحظر.</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <select id="logStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold text-slate-700 bg-white outline-none focus:border-indigo-500">
+                                <option value="all">جميع الحالات</option>
+                                <option value="success">نجح</option>
+                                <option value="failed">فشل</option>
+                                <option value="cancelled">تم الإلغاء</option>
+                            </select>
+                            <button type="button" id="clearLogsBtn" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold transition cursor-pointer">
+                                مسح السجل
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto border border-slate-200 rounded-xl">
+                        <table class="w-full text-right text-sm">
+                            <thead class="bg-slate-50 text-slate-600 text-xs font-extrabold border-b border-slate-200">
+                                <tr>
+                                    <th class="p-3">الوقت</th>
+                                    <th class="p-3">الجروب المستهدف</th>
+                                    <th class="p-3">المنصة</th>
+                                    <th class="p-3">حالة النشر</th>
+                                    <th class="p-3">الفاصل الزمني المستخدم</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody" class="divide-y divide-slate-100"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ======================= 6. إعدادات النظام والباقات ======================= -->
+            <section id="tab-settings" class="tab-panel hidden space-y-4">
+                <form id="adminSettingsForm" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-6">
+                    <div>
+                        <h3 class="font-extrabold text-slate-900 text-lg">إعدادات النظام والأمان (Anti-Ban Settings)</h3>
+                        <p class="text-xs text-slate-500">يتم حفظ هذه الإعدادات في `localStorage` وتطبيقها كسياسات عامة للمنصة.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-extrabold text-slate-700">الحد الأدنى للفاصل الزمني بين المنشورات (ثواني)</label>
+                            <input type="number" id="settingMinDelay" min="10" max="600" value="45" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold outline-none focus:border-indigo-500">
+                            <p class="text-[11px] text-slate-400">يُنصح بألا يقل عن 45 إلى 60 ثانية لحماية حسابات فيسبوك.</p>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <label class="block text-xs font-extrabold text-slate-700">نص العلامة المائية التسويقية للباقة المجانية</label>
+                            <input type="text" id="settingWatermark" value="نُشر تلقائياً بواسطة نَشْر بلس 🚀" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold outline-none focus:border-indigo-500">
+                        </div>
+                    </div>
+
+                    <label class="flex items-center justify-between p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 cursor-pointer">
+                        <div>
+                            <p class="text-sm font-extrabold text-indigo-950">تفعيل إعادة الصياغة بالذكاء الاصطناعي إجبارياً على الباقة المجانية</p>
+                            <p class="text-xs text-indigo-700/80 mt-0.5">يمنع تكرار نفس النص في أكثر من جروب لتقليل معدل البلاغات والحظر.</p>
+                        </div>
+                        <input type="checkbox" id="settingForceAiFree" checked class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                    </label>
+
+                    <div class="space-y-3">
+                        <h4 class="text-sm font-extrabold text-slate-800 border-b border-slate-100 pb-2">الحد الأقصى للجروبات اليومية لكل باقة</h4>
+                        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                                <label class="block text-xs font-bold text-slate-600">Free (مجانية)</label>
+                                <input type="number" id="limitFree" min="1" value="10" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-extrabold outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-blue-50/50 border border-blue-200 space-y-1.5">
+                                <label class="block text-xs font-bold text-blue-700">Starter (أساسية)</label>
+                                <input type="number" id="limitStarter" min="1" value="50" class="w-full rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-extrabold outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200 space-y-1.5">
+                                <label class="block text-xs font-bold text-indigo-700">Pro (احترافية)</label>
+                                <input type="number" id="limitPro" min="1" value="200" class="w-full rounded-lg border border-indigo-200 bg-white px-3 py-1.5 text-sm font-extrabold outline-none focus:border-indigo-500">
+                            </div>
+                            <div class="p-3.5 rounded-xl bg-amber-50/50 border border-amber-200 space-y-1.5">
+                                <label class="block text-xs font-bold text-amber-800">Agency (وكالات)</label>
+                                <input type="number" id="limitAgency" min="1" value="1000" class="w-full rounded-lg border border-amber-200 bg-white px-3 py-1.5 text-sm font-extrabold outline-none focus:border-indigo-500">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-sm shadow-md transition cursor-pointer">
+                            حفظ الإعدادات
+                        </button>
+                    </div>
+                </form>
+            </section>
+        </main>
+    </div>
+
+    <!-- نافذة إضافة / تعديل جروب -->
+    <div id="groupModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 id="groupModalTitle" class="font-bold text-base">إضافة جروب جديد</h3>
+                <button type="button" id="closeGroupModalBtn" class="text-slate-400 hover:text-white cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="groupForm" class="p-5 space-y-3.5">
+                <input type="hidden" id="editGroupId">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">اسم الجروب *</label>
+                    <input type="text" id="groupNameInput" required class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المنصة</label>
+                        <select id="groupPlatformInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500">
+                            <option value="facebook">فيسبوك</option>
+                            <option value="telegram">تليجرام</option>
+                            <option value="whatsapp">واتساب</option>
+                            <option value="linkedin">لينكدإن</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">الحالة</label>
+                        <select id="groupStatusInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500">
+                            <option value="active">نشط</option>
+                            <option value="suspended">موقوف</option>
+                            <option value="pending">بانتظار المراجعة</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">رابط الجروب</label>
+                    <input type="text" id="groupUrlInput" dir="ltr" placeholder="https://facebook.com/groups/..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-left outline-none focus:border-indigo-500">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رابط الصورة (اختياري)</label>
+                        <input type="text" id="groupImageInput" dir="ltr" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-left outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">عدد الأعضاء</label>
+                        <input type="text" id="groupMembersInput" placeholder="مثال: 45K عضو" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-2.5 rounded-xl cursor-pointer">حفظ الجروب</button>
+                    <button type="button" id="cancelGroupModalBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة مستخدم -->
+    <div id="userModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 bg-slate-900 text-white flex items-center justify-between">
+                <h3 class="font-bold text-base">إضافة مستخدم جديد</h3>
+                <button type="button" id="closeUserModalBtn" class="text-slate-400 hover:text-white cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <form id="userForm" class="p-5 space-y-3.5">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الاسم الكامل *</label>
+                    <input type="text" id="userNameInput" required placeholder="مثال: أحمد محمود" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني *</label>
+                    <input type="email" id="userEmailInput" required dir="ltr" placeholder="name@example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold text-left outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">الباقة</label>
+                    <select id="userPlanInput" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm font-semibold outline-none focus:border-indigo-500">
+                        <option value="Free">مجانية (Free)</option>
+                        <option value="Starter">أساسية (Starter)</option>
+                        <option value="Pro">احترافية (Pro)</option>
+                        <option value="Agency">وكالات (Agency)</option>
+                    </select>
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="submit" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm py-2.5 rounded-xl cursor-pointer">إضافة المستخدم</button>
+                    <button type="button" id="cancelUserModalBtn" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- إشعار Toast -->
+    <div id="toast" class="fixed bottom-5 left-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 items-center gap-2.5 text-sm font-bold">
+        <span id="toastDot" class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="toastText">تم بنجاح</span>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, onSnapshot, doc, updateDoc, deleteDoc, query, orderBy } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmDfjExtn4fErDb4Ar5BE_93A2woE3Qmo",
+            authDomain: "reda-emad-6fdf5.firebaseapp.com",
+            projectId: "reda-emad-6fdf5",
+            storageBucket: "reda-emad-6fdf5.firebasestorage.app",
+            messagingSenderId: "963818844767",
+            appId: "1:963818844767:web:976dfa033ca2661c8b61ea",
+            measurementId: "G-01FMVJWX6J"
+        };
+
+        let db = null;
+        try {
+            const app = initializeApp(firebaseConfig);
+            db = getFirestore(app);
+        } catch (e) {
+            console.warn('Firebase init error:', e);
+        }
+
+        const POSSIBLE_GROUP_KEYS = ['nashr_plus_groups_v2', 'nashr_plus_groups', 'nashr_groups', 'nashrGroups', 'groups'];
+        let activeGroupsKey = 'nashr_plus_groups_v2';
+        const USERS_KEY = 'nashr_admin_users';
+        const LOGS_KEY = 'nashr_logs';
+        const SETTINGS_KEY = 'nashr_admin_settings';
+        const PAYMENTS_KEY = 'nashr_plus_payments';
+
+        const platformConfig = {
+            facebook: { label: 'فيسبوك', badge: 'bg-blue-50 text-blue-700 border-blue-200', bar: 'bg-blue-600', hex: '1877F2' },
+            telegram: { label: 'تليجرام', badge: 'bg-sky-50 text-sky-700 border-sky-200', bar: 'bg-sky-500', hex: '0EA5E9' },
+            whatsapp: { label: 'واتساب', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', bar: 'bg-emerald-500', hex: '16A34A' },
+            linkedin: { label: 'لينكدإن', badge: 'bg-indigo-50 text-indigo-700 border-indigo-200', bar: 'bg-indigo-600', hex: '1D4ED8' }
+        };
+
+        const defaultGroups = [
+            { id: 1, name: 'تسويق إلكتروني وتجارة عربية', platform: 'facebook', url: 'https://facebook.com/groups/example1', imageUrl: '', members: '142K عضو', status: 'active', createdAt: '2026-12-20' },
+            { id: 2, name: 'عقارات القاهرة الجديدة والتجمع', platform: 'facebook', url: 'https://facebook.com/groups/example2', imageUrl: '', members: '89K عضو', status: 'active', createdAt: '2026-12-22' },
+            { id: 3, name: 'قناة العروض اليومية الحصرية', platform: 'telegram', url: 'https://t.me/example_channel', imageUrl: '', members: '24K مشترك', status: 'active', createdAt: '2026-12-24' },
+            { id: 4, name: 'عملاء المتجر VIP', platform: 'whatsapp', url: 'https://chat.whatsapp.com/example', imageUrl: '', members: '620 عضو', status: 'pending', createdAt: '2026-12-26' },
+            { id: 5, name: 'رواد الأعمال العرب — LinkedIn', platform: 'linkedin', url: 'https://linkedin.com/groups/example', imageUrl: '', members: '19K عضو', status: 'suspended', createdAt: '2026-12-27' }
+        ];
+
+        const defaultUsers = [
+            { id: 1, name: 'محمد عبدالله السيد', email: 'm.abdallah@example.com', plan: 'Pro', groupsUsed: 64, status: 'active' },
+            { id: 2, name: 'سارة حسن علي', email: 'sara.hassan@example.com', plan: 'Agency', groupsUsed: 210, status: 'active' },
+            { id: 3, name: 'كريم طارق محمود', email: 'karim.t@example.com', plan: 'Starter', groupsUsed: 18, status: 'active' },
+            { id: 4, name: 'نور الهدى إبراهيم', email: 'nour.e@example.com', plan: 'Free', groupsUsed: 8, status: 'suspended' }
+        ];
+
+        const defaultLogs = [
+            { id: 1, time: '09:02 م', group: 'تسويق إلكتروني وتجارة عربية', platform: 'facebook', status: 'success', delay: 60 },
+            { id: 2, time: '08:55 م', group: 'قناة العروض اليومية الحصرية', platform: 'telegram', status: 'success', delay: 30 },
+            { id: 3, time: '08:40 م', group: 'رواد الأعمال العرب — LinkedIn', platform: 'linkedin', status: 'failed', delay: 45 },
+            { id: 4, time: '08:15 م', group: 'عملاء المتجر VIP', platform: 'whatsapp', status: 'cancelled', delay: 90 }
+        ];
+
+        const defaultSettings = {
+            minDelay: 45,
+            forceAiFree: true,
+            watermark: 'نُشر تلقائياً بواسطة نَشْر بلس 🚀',
+            limits: { free: 10, starter: 50, pro: 200, agency: 1000 }
+        };
+
+        let groups = [];
+        let users = [];
+        let logs = [];
+        let payments = [];
+        let settings = Object.assign({}, defaultSettings);
+        let selectedGroupIds = new Set();
+        let toastTimer = null;
+
+        function showToast(msg, type) {
+            const toast = document.getElementById('toast');
+            const dot = document.getElementById('toastDot');
+            document.getElementById('toastText').textContent = msg;
+            dot.className = type === 'error' ? 'w-2.5 h-2.5 rounded-full bg-rose-500' : 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function formatDate(iso) {
+            if (!iso) return '—';
+            try {
+                return new Date(iso).toLocaleString('ar-EG', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+            } catch {
+                return iso;
+            }
+        }
+
+        function getFallbackAvatar(name, platform) {
+            const hex = (platformConfig[platform] && platformConfig[platform].hex) || '4f46e5';
+            const ch = encodeURIComponent((name || 'G').trim().charAt(0).toUpperCase());
+            return `https://placehold.co/80x80/${hex}/FFFFFF?text=${ch}`;
+        }
+
+        function detectAndLoadGroups() {
+            for (const key of POSSIBLE_GROUP_KEYS) {
+                try {
+                    const raw = localStorage.getItem(key);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) {
+                            activeGroupsKey = key;
+                            groups = parsed.map((g, idx) => ({
+                                id: g.id || (Date.now() + idx),
+                                name: g.name || 'جروب بدون اسم',
+                                platform: g.platform || 'facebook',
+                                url: g.url || '',
+                                imageUrl: g.imageUrl || g.image || '',
+                                members: g.members || 'غير محدد',
+                                status: g.status || 'active',
+                                createdAt: g.createdAt || new Date().toISOString().slice(0, 10)
+                            }));
+                            return;
+                        }
+                    }
+                } catch (e) {}
+            }
+            activeGroupsKey = 'nashr_plus_groups_v2';
+            groups = defaultGroups.map(g => Object.assign({}, g));
+            localStorage.setItem(activeGroupsKey, JSON.stringify(groups));
+        }
+
+        function saveGroups() { localStorage.setItem(activeGroupsKey, JSON.stringify(groups)); }
+
+        function loadOtherData() {
+            try {
+                const u = JSON.parse(localStorage.getItem(USERS_KEY));
+                users = Array.isArray(u) && u.length ? u : defaultUsers.map(x => Object.assign({}, x));
+            } catch { users = defaultUsers.map(x => Object.assign({}, x)); }
+
+            try {
+                const l = JSON.parse(localStorage.getItem(LOGS_KEY));
+                logs = Array.isArray(l) && l.length ? l : defaultLogs.map(x => Object.assign({}, x));
+            } catch { logs = defaultLogs.map(x => Object.assign({}, x)); }
+
+            try {
+                const s = JSON.parse(localStorage.getItem(SETTINGS_KEY));
+                if (s) settings = Object.assign({}, defaultSettings, s);
+            } catch {}
+        }
+
+        function loadLocalPayments() {
+            try {
+                const raw = localStorage.getItem(PAYMENTS_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed.map(p => ({ ...p, docId: String(p.id), source: 'local' })) : [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveUsers() { localStorage.setItem(USERS_KEY, JSON.stringify(users)); }
+        function saveLogs() { localStorage.setItem(LOGS_KEY, JSON.stringify(logs)); }
+        function saveSettings() { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); }
+
+        function setConnStatus(ok, text) {
+            const dot = document.getElementById('fbConnDot');
+            const label = document.getElementById('fbConnText');
+            label.textContent = text;
+            label.parentElement.className = ok
+                ? 'flex items-center gap-1.5 text-[11px] font-bold text-emerald-600'
+                : 'flex items-center gap-1.5 text-[11px] font-bold text-amber-600';
+            dot.className = ok
+                ? 'w-2 h-2 rounded-full bg-emerald-500 pulse-dot'
+                : 'w-2 h-2 rounded-full bg-amber-500';
+        }
+
+        function subscribeToPayments() {
+            if (!db) {
+                setConnStatus(false, 'وضع العرض المحلي (LocalStorage)');
+                payments = loadLocalPayments();
+                renderAll();
+                return;
+            }
+            try {
+                const q = query(collection(db, 'payments'), orderBy('createdAt', 'desc'));
+                onSnapshot(q, (snapshot) => {
+                    setConnStatus(true, 'متصل مباشر بـ Firebase Firestore');
+                    const list = snapshot.docs.map(d => ({ ...d.data(), docId: d.id, source: 'firestore' }));
+                    payments = list.length > 0 ? list : loadLocalPayments();
+                    renderOverview();
+                    renderPaymentsTable();
+                }, (err) => {
+                    console.warn('Firestore read fallback:', err);
+                    setConnStatus(false, 'وضع العرض المحلي (تحقق من قواعد Firestore)');
+                    payments = loadLocalPayments();
+                    renderAll();
+                });
+            } catch (err) {
+                setConnStatus(false, 'وضع العرض المحلي (LocalStorage)');
+                payments = loadLocalPayments();
+                renderAll();
+            }
+        }
+
+        function renderOverview() {
+            const activeUsersCount = users.filter(u => u.status === 'active').length;
+            const pendingCount = payments.filter(p => p.status === 'قيد المراجعة').length;
+            const revenue = payments.filter(p => p.status === 'مفعل').reduce((s, p) => s + (Number(p.amount) || 0), 0);
+
+            document.getElementById('kpiTotalGroups').textContent = groups.length;
+            document.getElementById('sidebarGroupBadge').textContent = groups.length;
+            document.getElementById('sidebarPendingPaymentsBadge').textContent = pendingCount;
+            document.getElementById('kpiActiveUsers').textContent = activeUsersCount;
+            document.getElementById('kpiPendingPayments').textContent = pendingCount;
+            document.getElementById('kpiRevenue').innerHTML = `${revenue.toLocaleString('ar-EG')} <span class="text-sm font-bold text-slate-500">ج.م</span>`;
+            document.getElementById('chartTotalLabel').textContent = `${groups.length} جروب`;
+
+            const counts = { facebook: 0, telegram: 0, whatsapp: 0, linkedin: 0 };
+            groups.forEach(g => { counts[g.platform] = (counts[g.platform] || 0) + 1; });
+            const total = Math.max(groups.length, 1);
+
+            document.getElementById('platformBarsContainer').innerHTML = Object.keys(counts).map(p => {
+                const cfg = platformConfig[p];
+                const count = counts[p];
+                const pct = Math.round((count / total) * 100);
+                return `
+                    <div class="space-y-1.5">
+                        <div class="flex items-center justify-between text-xs font-bold">
+                            <span class="text-slate-700">${cfg.label}</span>
+                            <span class="text-slate-500">${count} جروب (${pct}%)</span>
+                        </div>
+                        <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                            <div class="${cfg.bar} h-full rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('recentActivityFeed').innerHTML = logs.slice(0, 5).map(item => {
+                const st = item.status === 'success'
+                    ? '<span class="text-[10px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">نجح</span>'
+                    : item.status === 'failed'
+                    ? '<span class="text-[10px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">فشل</span>'
+                    : '<span class="text-[10px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">ملغي</span>';
+                return `
+                    <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${escapeHtml(item.group)}</p>
+                            <p class="text-[11px] text-slate-400 font-semibold">${escapeHtml(item.time)} • فاصل ${item.delay} ث</p>
+                        </div>
+                        ${st}
+                    </div>
+                `;
+            }).join('') || '<p class="text-xs text-slate-400 text-center py-6">لا توجد نشاطات مسجلة حالياً.</p>';
+        }
+
+        function renderPaymentsTable() {
+            const q = document.getElementById('paymentSearchInput').value.trim().toLowerCase();
+            const sf = document.getElementById('paymentStatusFilter').value;
+            const filtered = payments.filter(p => {
+                const matchS = sf === 'all' || p.status === sf;
+                const matchQ = !q ||
+                    (p.userName || '').toLowerCase().includes(q) ||
+                    (p.userEmail || '').toLowerCase().includes(q) ||
+                    (p.senderPhone || '').toLowerCase().includes(q) ||
+                    (p.referenceId || '').toLowerCase().includes(q);
+                return matchS && matchQ;
+            });
+
+            const tbody = document.getElementById('paymentsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-xs font-bold text-slate-400">لا توجد طلبات دفع مطابقة.</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(p => {
+                const badge = p.status === 'مفعل'
+                    ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">مفعّل</span>'
+                    : p.status === 'مرفوض'
+                    ? '<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">مرفوض</span>'
+                    : '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">قيد المراجعة</span>';
+
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="p-3">
+                            <p class="font-bold text-slate-800 text-xs">${escapeHtml(p.userName || 'زائر')}</p>
+                            <p class="text-[11px] text-slate-500 font-mono" dir="ltr">${escapeHtml(p.userEmail || '—')}</p>
+                        </td>
+                        <td class="p-3">
+                            <span class="font-extrabold text-indigo-700 text-xs">${escapeHtml(p.plan)}</span>
+                            <p class="text-[11px] text-slate-600 font-bold">${Number(p.amount || 0)} جنيه</p>
+                        </td>
+                        <td class="p-3 font-mono font-bold text-xs text-slate-700" dir="ltr">${escapeHtml(p.senderPhone || '—')}</td>
+                        <td class="p-3 font-mono font-bold text-xs text-rose-600" dir="ltr">${escapeHtml(p.referenceId || '—')}</td>
+                        <td class="p-3 text-[11px] font-semibold text-slate-500">${formatDate(p.createdAt)}</td>
+                        <td class="p-3">${badge}</td>
+                        <td class="p-3">
+                            <div class="flex items-center justify-center gap-1">
+                                ${p.status !== 'مفعل' ? `<button type="button" class="pay-approve px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-[11px] font-bold cursor-pointer" data-id="${escapeHtml(p.docId)}" data-source="${p.source || 'firestore'}">تفعيل</button>` : ''}
+                                ${p.status !== 'مرفوض' ? `<button type="button" class="pay-reject px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-600 text-amber-700 hover:text-white text-[11px] font-bold cursor-pointer" data-id="${escapeHtml(p.docId)}" data-source="${p.source || 'firestore'}">رفض</button>` : ''}
+                                <button type="button" class="pay-delete px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-[11px] font-bold cursor-pointer" data-id="${escapeHtml(p.docId)}" data-source="${p.source || 'firestore'}">حذف</button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        async function updatePaymentStatus(docId, source, newStatus) {
+            if (source === 'firestore' && db) {
+                try {
+                    await updateDoc(doc(db, 'payments', docId), { status: newStatus });
+                    showToast(`تم تحديث حالة الطلب إلى: ${newStatus}`);
+                } catch (err) {
+                    showToast('تعذر تحديث الطلب في Firebase', 'error');
+                }
+            } else {
+                const list = loadLocalPayments().map(item => String(item.docId) === String(docId) ? { ...item, status: newStatus } : item);
+                localStorage.setItem(PAYMENTS_KEY, JSON.stringify(list));
+                payments = list;
+                renderOverview();
+                renderPaymentsTable();
+                showToast(`تم تحديث الحالة محلياً إلى: ${newStatus}`);
+            }
+        }
+
+        async function removePayment(docId, source) {
+            if (source === 'firestore' && db) {
+                try {
+                    await deleteDoc(doc(db, 'payments', docId));
+                    showToast('تم حذف الطلب من Firebase');
+                } catch (err) {
+                    showToast('تعذر حذف الطلب من Firebase', 'error');
+                }
+            } else {
+                const list = loadLocalPayments().filter(item => String(item.docId) !== String(docId));
+                localStorage.setItem(PAYMENTS_KEY, JSON.stringify(list));
+                payments = list;
+                renderOverview();
+                renderPaymentsTable();
+                showToast('تم حذف الطلب محلياً');
+            }
+        }
+
+        function renderGroupsTable() {
+            const q = document.getElementById('groupSearchInput').value.trim().toLowerCase();
+            const pf = document.getElementById('groupPlatformFilter').value;
+
+            const filtered = groups.filter(g => {
+                const matchQ = !q || g.name.toLowerCase().includes(q) || (g.url || '').toLowerCase().includes(q);
+                const matchP = pf === 'all' || g.platform === pf;
+                return matchQ && matchP;
+            });
+
+            const tbody = document.getElementById('groupsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" class="p-8 text-center text-xs font-bold text-slate-400">لا توجد جروبات مطابقة للبحث.</td></tr>';
+            } else {
+                tbody.innerHTML = filtered.map(g => {
+                    const cfg = platformConfig[g.platform] || platformConfig.facebook;
+                    const fbImg = getFallbackAvatar(g.name, g.platform);
+                    const imgSrc = g.imageUrl || fbImg;
+                    const statusBadge = g.status === 'active'
+                        ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">نشط</span>'
+                        : g.status === 'suspended'
+                        ? '<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">موقوف</span>'
+                        : '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full">بانتظار المراجعة</span>';
+
+                    return `
+                        <tr class="hover:bg-slate-50/80 transition">
+                            <td class="p-3"><input type="checkbox" class="row-group-chk w-4 h-4 accent-indigo-600 rounded cursor-pointer" data-id="${g.id}" ${selectedGroupIds.has(String(g.id)) ? 'checked' : ''}></td>
+                            <td class="p-3">
+                                <div class="flex items-center gap-2.5">
+                                    <img src="${escapeHtml(imgSrc)}" onerror="this.onerror=null;this.src='${fbImg}';" class="w-9 h-9 rounded-full object-cover border border-slate-200 shrink-0">
+                                    <span class="font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(g.name)}</span>
+                                </div>
+                            </td>
+                            <td class="p-3"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full border ${cfg.badge}">${cfg.label}</span></td>
+                            <td class="p-3 max-w-[160px] truncate">${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener" class="text-xs font-semibold text-indigo-600 hover:underline" dir="ltr">${escapeHtml(g.url)}</a>` : '<span class="text-xs text-slate-400">—</span>'}</td>
+                            <td class="p-3"><div class="flex flex-col items-start gap-1">${statusBadge}<span class="text-[10px] font-semibold text-slate-400">${escapeHtml(g.members || '')}</span></div></td>
+                            <td class="p-3 text-xs font-semibold text-slate-500">${escapeHtml(g.createdAt || '—')}</td>
+                            <td class="p-3">
+                                <div class="flex items-center justify-center gap-1">
+                                    <button type="button" class="toggle-group-status px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 hover:text-amber-800 text-[11px] font-bold cursor-pointer" data-id="${g.id}">${g.status === 'active' ? 'إيقاف' : 'تفعيل'}</button>
+                                    <button type="button" class="edit-group-btn px-2 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-[11px] font-bold cursor-pointer" data-id="${g.id}">تعديل</button>
+                                    <button type="button" class="delete-group-btn px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[11px] font-bold cursor-pointer" data-id="${g.id}">حذف</button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+            const bulkBtn = document.getElementById('bulkDeleteGroupsBtn');
+            document.getElementById('selectedGroupsCount').textContent = selectedGroupIds.size;
+            bulkBtn.classList.toggle('hidden', selectedGroupIds.size === 0);
+        }
+
+        function renderUsersTable() {
+            const tbody = document.getElementById('usersTableBody');
+            const planStyles = { Free: 'bg-slate-100 text-slate-700', Starter: 'bg-blue-100 text-blue-700', Pro: 'bg-indigo-100 text-indigo-700', Agency: 'bg-amber-100 text-amber-800' };
+            tbody.innerHTML = users.map(u => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="p-3 font-bold text-slate-800 text-xs sm:text-sm">${escapeHtml(u.name)}</td>
+                    <td class="p-3 text-xs font-mono text-slate-500" dir="ltr">${escapeHtml(u.email)}</td>
+                    <td class="p-3">
+                        <select class="change-user-plan text-xs font-bold px-2.5 py-1 rounded-lg border border-slate-200 ${planStyles[u.plan] || ''} cursor-pointer outline-none" data-id="${u.id}">
+                            <option value="Free" ${u.plan === 'Free' ? 'selected' : ''}>مجانية (Free)</option>
+                            <option value="Starter" ${u.plan === 'Starter' ? 'selected' : ''}>أساسية (Starter)</option>
+                            <option value="Pro" ${u.plan === 'Pro' ? 'selected' : ''}>احترافية (Pro)</option>
+                            <option value="Agency" ${u.plan === 'Agency' ? 'selected' : ''}>وكالات (Agency)</option>
+                        </select>
+                    </td>
+                    <td class="p-3 text-xs font-bold text-slate-700">${u.groupsUsed} جروب</td>
+                    <td class="p-3">${u.status === 'active' ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">نشط</span>' : '<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">محظور مؤقتاً</span>'}</td>
+                    <td class="p-3 text-center"><button type="button" class="toggle-user-status px-3 py-1 rounded-lg text-[11px] font-bold ${u.status === 'active' ? 'bg-rose-50 text-rose-600 hover:bg-rose-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'} cursor-pointer" data-id="${u.id}">${u.status === 'active' ? 'إيقاف مؤقت' : 'تفعيل الحساب'}</button></td>
+                </tr>
+            `).join('');
+        }
+
+        function renderLogsTable() {
+            const filter = document.getElementById('logStatusFilter').value;
+            const filtered = filter === 'all' ? logs : logs.filter(l => l.status === filter);
+            const tbody = document.getElementById('logsTableBody');
+            if (filtered.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="p-8 text-center text-xs font-bold text-slate-400">لا توجد سجلات مطابقة.</td></tr>';
+                return;
+            }
+            tbody.innerHTML = filtered.map(l => {
+                const cfg = platformConfig[l.platform] || platformConfig.facebook;
+                const badge = l.status === 'success'
+                    ? '<span class="text-[11px] font-bold bg-emerald-100 text-emerald-700 px-2.5 py-0.5 rounded-full">نجح</span>'
+                    : l.status === 'failed'
+                    ? '<span class="text-[11px] font-bold bg-rose-100 text-rose-700 px-2.5 py-0.5 rounded-full">فشل</span>'
+                    : '<span class="text-[11px] font-bold bg-amber-100 text-amber-700 px-2.5 py-0.5 rounded-full">تم الإلغاء</span>';
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="p-3 text-xs font-semibold text-slate-500">${escapeHtml(l.time)}</td>
+                        <td class="p-3 text-xs sm:text-sm font-bold text-slate-800">${escapeHtml(l.group)}</td>
+                        <td class="p-3"><span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full border ${cfg.badge}">${cfg.label}</span></td>
+                        <td class="p-3">${badge}</td>
+                        <td class="p-3 text-xs font-bold text-slate-600">${l.delay} ثانية</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderSettingsForm() {
+            document.getElementById('settingMinDelay').value = settings.minDelay;
+            document.getElementById('settingForceAiFree').checked = !!settings.forceAiFree;
+            document.getElementById('settingWatermark').value = settings.watermark;
+            document.getElementById('limitFree').value = settings.limits.free;
+            document.getElementById('limitStarter').value = settings.limits.starter;
+            document.getElementById('limitPro').value = settings.limits.pro;
+            document.getElementById('limitAgency').value = settings.limits.agency;
+        }
+
+        function renderAll() {
+            renderOverview();
+            renderPaymentsTable();
+            renderGroupsTable();
+            renderUsersTable();
+            renderLogsTable();
+            renderSettingsForm();
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+            const target = document.getElementById(`tab-${tabId}`);
+            if (target) target.classList.remove('hidden');
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.toggle('nav-active', btn.dataset.tab === tabId));
+            document.getElementById('sidebar').classList.add('translate-x-full');
+            document.getElementById('sidebarOverlay').classList.add('hidden');
+        }
+
+        function openGroupModal(group) {
+            const modal = document.getElementById('groupModal');
+            document.getElementById('groupForm').reset();
+            if (group) {
+                document.getElementById('groupModalTitle').textContent = 'تعديل بيانات الجروب';
+                document.getElementById('editGroupId').value = group.id;
+                document.getElementById('groupNameInput').value = group.name;
+                document.getElementById('groupPlatformInput').value = group.platform;
+                document.getElementById('groupStatusInput').value = group.status || 'active';
+                document.getElementById('groupUrlInput').value = group.url || '';
+                document.getElementById('groupImageInput').value = group.imageUrl || '';
+                document.getElementById('groupMembersInput').value = group.members || '';
+            } else {
+                document.getElementById('groupModalTitle').textContent = 'إضافة جروب جديد';
+                document.getElementById('editGroupId').value = '';
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeGroupModal() {
+            document.getElementById('groupModal').classList.add('hidden');
+            document.getElementById('groupModal').classList.remove('flex');
+        }
+
+        // بدء التشغيل وربط الأحداث
+        detectAndLoadGroups();
+        loadOtherData();
+        renderAll();
+        subscribeToPayments();
+
+        document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+        document.querySelectorAll('[data-goto]').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.goto)));
+
+        document.getElementById('openSidebarBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.remove('translate-x-full');
+            document.getElementById('sidebarOverlay').classList.remove('hidden');
+        });
+        document.getElementById('closeSidebarBtn').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.add('translate-x-full');
+            document.getElementById('sidebarOverlay').classList.add('hidden');
+        });
+        document.getElementById('sidebarOverlay').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.add('translate-x-full');
+            document.getElementById('sidebarOverlay').classList.add('hidden');
+        });
+
+        document.getElementById('refreshDataBtn').addEventListener('click', () => {
+            detectAndLoadGroups();
+            loadOtherData();
+            subscribeToPayments();
+            showToast('تم تحديث البيانات بنجاح');
+        });
+
+        document.getElementById('exportJsonBtn').addEventListener('click', () => {
+            const backup = { exportedAt: new Date().toISOString(), groupsKey: activeGroupsKey, payments, groups, users, logs, settings };
+            const blob = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nashr-plus-backup-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تحميل النسخة الاحتياطية (JSON)');
+        });
+
+        document.getElementById('resetDemoBtn').addEventListener('click', () => {
+            groups = defaultGroups.map(g => Object.assign({}, g));
+            users = defaultUsers.map(u => Object.assign({}, u));
+            logs = defaultLogs.map(l => Object.assign({}, l));
+            settings = Object.assign({}, defaultSettings);
+            selectedGroupIds.clear();
+            saveGroups(); saveUsers(); saveLogs(); saveSettings();
+            renderAll();
+            showToast('تمت إعادة ضبط البيانات التجريبية');
+        });
+
+        // أحداث طلبات فودافون كاش
+        document.getElementById('paymentSearchInput').addEventListener('input', renderPaymentsTable);
+        document.getElementById('paymentStatusFilter').addEventListener('change', renderPaymentsTable);
+        document.getElementById('paymentsTableBody').addEventListener('click', (e) => {
+            const appBtn = e.target.closest('.pay-approve');
+            if (appBtn) return updatePaymentStatus(appBtn.dataset.id, appBtn.dataset.source, 'مفعل');
+            const rejBtn = e.target.closest('.pay-reject');
+            if (rejBtn) return updatePaymentStatus(rejBtn.dataset.id, rejBtn.dataset.source, 'مرفوض');
+            const delBtn = e.target.closest('.pay-delete');
+            if (delBtn) return removePayment(delBtn.dataset.id, delBtn.dataset.source);
+        });
+        document.getElementById('exportPaymentsCsvBtn').addEventListener('click', () => {
+            const headers = ['الاسم', 'الإيميل', 'الباقة', 'المبلغ', 'الرقم المحول منه', 'رقم العملية', 'الحالة', 'التاريخ'];
+            const lines = [headers.join(','), ...payments.map(p => [p.userName || '', p.userEmail || '', p.plan || '', p.amount || 0, p.senderPhone || '', p.referenceId || '', p.status || '', p.createdAt || ''].map(v => `"${String(v).replace(/"/g, '""')}"`).join(','))];
+            const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `nashr-payments-${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('تم تصدير ملف CSV بنجاح');
+        });
+
+        // أحداث الجروبات
+        document.getElementById('groupSearchInput').addEventListener('input', renderGroupsTable);
+        document.getElementById('groupPlatformFilter').addEventListener('change', renderGroupsTable);
+        document.getElementById('openAddGroupModalBtn').addEventListener('click', () => openGroupModal(null));
+        document.getElementById('closeGroupModalBtn').addEventListener('click', closeGroupModal);
+        document.getElementById('cancelGroupModalBtn').addEventListener('click', closeGroupModal);
+
+        document.getElementById('groupForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('editGroupId').value;
+            const payload = {
+                name: document.getElementById('groupNameInput').value.trim(),
+                platform: document.getElementById('groupPlatformInput').value,
+                status: document.getElementById('groupStatusInput').value,
+                url: document.getElementById('groupUrlInput').value.trim(),
+                imageUrl: document.getElementById('groupImageInput').value.trim(),
+                members: document.getElementById('groupMembersInput').value.trim() || 'جروب مضاف'
+            };
+            if (editId) {
+                const idx = groups.findIndex(g => String(g.id) === String(editId));
+                if (idx !== -1) groups[idx] = Object.assign({}, groups[idx], payload);
+                showToast('تم تحديث بيانات الجروب');
+            } else {
+                groups.unshift(Object.assign({ id: Date.now(), createdAt: new Date().toISOString().slice(0, 10) }, payload));
+                showToast('تمت إضافة الجروب بنجاح');
+            }
+            saveGroups(); closeGroupModal(); renderAll();
+        });
+
+        document.getElementById('groupsTableBody').addEventListener('click', (e) => {
+            const toggleBtn = e.target.closest('.toggle-group-status');
+            if (toggleBtn) {
+                const g = groups.find(x => String(x.id) === toggleBtn.dataset.id);
+                if (g) { g.status = g.status === 'active' ? 'suspended' : 'active'; saveGroups(); renderAll(); showToast(g.status === 'active' ? 'تم تفعيل الجروب' : 'تم إيقاف الجروب'); }
+                return;
+            }
+            const editBtn = e.target.closest('.edit-group-btn');
+            if (editBtn) { const g = groups.find(x => String(x.id) === editBtn.dataset.id); if (g) openGroupModal(g); return; }
+            const delBtn = e.target.closest('.delete-group-btn');
+            if (delBtn) { groups = groups.filter(x => String(x.id) !== delBtn.dataset.id); selectedGroupIds.delete(delBtn.dataset.id); saveGroups(); renderAll(); showToast('تم حذف الجروب'); }
+        });
+
+        document.getElementById('groupsTableBody').addEventListener('change', (e) => {
+            if (e.target.classList.contains('row-group-chk')) {
+                if (e.target.checked) selectedGroupIds.add(e.target.dataset.id);
+                else selectedGroupIds.delete(e.target.dataset.id);
+                renderGroupsTable();
+            }
+        });
+
+        document.getElementById('selectAllGroupsChk').addEventListener('change', (e) => {
+            if (e.target.checked) groups.forEach(g => selectedGroupIds.add(String(g.id)));
+            else selectedGroupIds.clear();
+            renderGroupsTable();
+        });
+
+        document.getElementById('bulkDeleteGroupsBtn').addEventListener('click', () => {
+            const count = selectedGroupIds.size;
+            groups = groups.filter(g => !selectedGroupIds.has(String(g.id)));
+            selectedGroupIds.clear();
+            document.getElementById('selectAllGroupsChk').checked = false;
+            saveGroups(); renderAll(); showToast(`تم حذف ${count} جروبات محددة`);
+        });
+
+        // أحداث المستخدمين
+        document.getElementById('openAddUserModalBtn').addEventListener('click', () => {
+            document.getElementById('userForm').reset();
+            document.getElementById('userModal').classList.remove('hidden');
+            document.getElementById('userModal').classList.add('flex');
+        });
+        const closeUserModal = () => {
+            document.getElementById('userModal').classList.add('hidden');
+            document.getElementById('userModal').classList.remove('flex');
+        };
+        document.getElementById('closeUserModalBtn').addEventListener('click', closeUserModal);
+        document.getElementById('cancelUserModalBtn').addEventListener('click', closeUserModal);
+
+        document.getElementById('userForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            users.unshift({
+                id: Date.now(),
+                name: document.getElementById('userNameInput').value.trim(),
+                email: document.getElementById('userEmailInput').value.trim(),
+                plan: document.getElementById('userPlanInput').value,
+                groupsUsed: 0,
+                status: 'active'
+            });
+            saveUsers(); closeUserModal(); renderAll(); showToast('تمت إضافة المستخدم بنجاح');
+        });
+
+        document.getElementById('usersTableBody').addEventListener('change', (e) => {
+            if (e.target.classList.contains('change-user-plan')) {
+                const u = users.find(x => String(x.id) === e.target.dataset.id);
+                if (u) { u.plan = e.target.value; saveUsers(); renderUsersTable(); showToast(`تم تغيير باقة ${u.name} إلى ${u.plan}`); }
+            }
+        });
+
+        document.getElementById('usersTableBody').addEventListener('click', (e) => {
+            const btn = e.target.closest('.toggle-user-status');
+            if (btn) {
+                const u = users.find(x => String(x.id) === btn.dataset.id);
+                if (u) { u.status = u.status === 'active' ? 'suspended' : 'active'; saveUsers(); renderAll(); showToast(u.status === 'active' ? 'تم تفعيل حساب المستخدم' : 'تم إيقاف حساب المستخدم مؤقتاً'); }
+            }
+        });
+
+        // السجلات والإعدادات
+        document.getElementById('logStatusFilter').addEventListener('change', renderLogsTable);
+        document.getElementById('clearLogsBtn').addEventListener('click', () => { logs = []; saveLogs(); renderAll(); showToast('تم مسح سجل النشر'); });
+        document.getElementById('adminSettingsForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            settings = {
+                minDelay: Number(document.getElementById('settingMinDelay').value) || 45,
+                forceAiFree: document.getElementById('settingForceAiFree').checked,
+                watermark: document.getElementById('settingWatermark').value.trim(),
+                limits: {
+                    free: Number(document.getElementById('limitFree').value) || 10,
+                    starter: Number(document.getElementById('limitStarter').value) || 50,
+                    pro: Number(document.getElementById('limitPro').value) || 200,
+                    agency: Number(document.getElementById('limitAgency').value) || 1000
+                }
+            };
+            saveSettings(); showToast('تم حفظ إعدادات النظام والباقات بنجاح');
+        });
+    </script>
+</body>
+</html>
